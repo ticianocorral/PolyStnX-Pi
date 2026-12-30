@@ -38,26 +38,25 @@ code { font: 0.86em ui-monospace, Menlo, monospace; background: var(--fundo); pa
 .botao:hover { background: #6180dd; }
 .nota { font-size: 15px; color: var(--cinza); }
 
-/* A TV: o console vazio, o CD entrando e o jogo. */
-.tv { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--fundo); container-type: inline-size; }
-.tv-cena, .tv-jogo { position: absolute; inset: 0; }
-.tv-jogo { width: 100%; height: 100%; opacity: 0; transition: opacity 0.35s; }
-.console { position: absolute; left: 23%; top: 9%; width: 54%; aspect-ratio: 560 / 361; }
-.console > img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.console .ligado { opacity: 0; }
-/* O prato do console: centro em 50% × 48,3%. */
-.disco { position: absolute; left: 22.5%; width: 55%; aspect-ratio: 1; top: 48.3%; translate: 0 calc(-50% + var(--y, -62cqw)); }
-.disco .cd { width: 100%; height: 100%; }
-.console > .eixo { inset: auto; left: 50%; top: 48.3%; width: 27%; height: auto; translate: -50% -50%; opacity: 0; }
-.tv[data-cd] .eixo { opacity: 1; }
-.tv[data-cd] .ligado { opacity: 1; }
-.tv-acao { position: absolute; left: 0; right: 0; bottom: 6%; display: flex; justify-content: center; transition: opacity 0.2s; }
-.tv-acao button { font: inherit; background: var(--azul); color: #fff; border: 0; padding: 12px 24px; cursor: pointer; }
-.tv-acao button:hover { background: #6180dd; }
-.tv[data-estado="entrando"] .tv-acao, .tv[data-estado="saindo"] .tv-acao { opacity: 0; pointer-events: none; }
-.tv[data-estado="jogo"] .tv-jogo { opacity: 1; }
-.tv[data-estado="jogo"] .tv-acao { justify-content: flex-start; left: 3%; }
-.tv[data-estado="jogo"] .tv-acao button { background: #000c; }
+/* A TV com o jogo e, ao lado, as caixas para escolher o que passa nela. */
+.sala { display: grid; grid-template-columns: minmax(0, 1fr) 17.5%; gap: 3.2%; align-items: center; }
+.tv { position: relative; min-width: 0; }
+.vidro { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #000; border: 10px solid #0d0e12; border-bottom-width: 16px; border-radius: 10px; box-shadow: 0 0 0 1px #454a58, 0 30px 50px -20px #000a; }
+.luz { position: absolute; inset: 4%; width: 92%; height: 92%; filter: blur(60px) saturate(1.5); opacity: 0.45; }
+.imagem { width: 100%; height: 100%; }
+.imagem, .luz, .vidro .cd { transition: opacity 0.3s; }
+/* O CD gira por cima do que já está na captura: centro e tamanho medidos nela. */
+.vidro .cd, .tampa { position: absolute; left: 87.47%; top: 78.4%; translate: -50% -50%; aspect-ratio: 1; }
+.vidro .cd { width: 11.68%; animation: gira 1.6s linear infinite; }
+.tampa { width: 11.9%; }
+.tv[data-trocando] :is(.imagem, .luz, .cd, .tampa) { opacity: 0; }
+@keyframes gira { to { rotate: 360deg; } }
+.caixas { display: grid; gap: 18px; }
+.caixas button { position: relative; display: block; width: 82%; padding: 0; border: 0; background: none; cursor: pointer; }
+.caixa { position: relative; width: 100%; filter: brightness(0.6); transition: filter 0.2s; }
+.caixa-cd { position: absolute; top: 5%; right: 0; height: 90%; width: auto; aspect-ratio: 1; transition: translate 0.35s cubic-bezier(.3,.1,.3,1); }
+.caixas button:hover .caixa, .caixas button[aria-pressed="true"] .caixa { filter: none; }
+.caixas button[aria-pressed="true"] .caixa-cd { translate: 24% 0; }
 
 .telas { background: var(--fundo); padding-block: 88px; }
 .tela { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 24px 52px; align-items: center; margin-top: 72px; }
@@ -105,7 +104,8 @@ td { text-align: right; }
   .tela:nth-of-type(even) .tela-texto { order: 0; }
   .regras dl > div { grid-template-columns: minmax(0, 1fr); }
   .telas, .regras, .instalar, .controles { padding-block: 60px; }
-  .tv-acao { bottom: 2%; }
-  .tv-acao button { padding: 5px 14px; font-size: 15px; }
+  .sala { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .vidro { border-width: 6px 6px 10px; border-radius: 7px; }
+  .caixas { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .tv-jogo, .tv-acao { transition: none; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .vidro .cd { animation: none; } .imagem, .luz, .vidro .cd, .caixa-cd { transition: none; } }

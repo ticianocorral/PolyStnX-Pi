@@ -34,41 +34,26 @@ fetch("https://api.github.com/repos/ticianocorral/PolyStnX-Pi/releases/latest")
   })
   .catch(() => {});
 
-// O CD desce até o prato, encaixa e gira; depois entra o jogo.
+// Escolher uma caixa troca o jogo da TV: apaga, carrega e acende.
 const tv = document.getElementById("tv");
-const disco = tv.querySelector(".disco");
-const cd = tv.querySelector(".cd");
-const parado = matchMedia("(prefers-reduced-motion: reduce)");
-const FORA = "-62cqw";
-let giro = null;
-
-async function anda(de, ate, curva) {
-  if (!parado.matches) {
-    const quadros = [de, ate].map((y) => ({ translate: `0 calc(-50% + ${y})` }));
-    await disco.animate(quadros, { duration: 900, easing: curva, fill: "none" }).finished;
-  }
-  disco.style.setProperty("--y", ate);
-}
-const espera = (ms) => new Promise((r) => setTimeout(r, parado.matches ? 0 : ms));
-
-tv.querySelector("button").addEventListener("click", async () => {
-  if (tv.dataset.estado === "fora") {
-    tv.dataset.estado = "entrando";
-    await anda(FORA, "0px", "cubic-bezier(.3,.1,.3,1)");
-    tv.dataset.cd = "";
-    if (!parado.matches) giro = cd.animate([{ rotate: "0deg" }, { rotate: "360deg" }], { duration: 1100, iterations: Infinity });
-    await espera(1500);
-    rotulo("jogo");
-  } else if (tv.dataset.estado === "jogo") {
-    tv.dataset.estado = "saindo";
-    await espera(500);
-    giro?.cancel();
-    delete tv.dataset.cd;
-    await anda("0px", FORA, "cubic-bezier(.6,0,.8,.4)");
-    rotulo("fora");
-  }
-});
-function rotulo(estado) {
-  tv.dataset.estado = estado;
-  tv.querySelectorAll("[data-quando]").forEach((s) => (s.hidden = s.dataset.quando !== estado));
-}
+const tela = tv.querySelector(".imagem");
+const caixas = [...document.querySelectorAll("[data-jogo]")];
+let pedido = 0;
+caixas.forEach((b) =>
+  b.addEventListener("click", async () => {
+    if (b.getAttribute("aria-pressed") === "true") return;
+    const este = ++pedido;
+    const { jogo, nome } = b.dataset;
+    caixas.forEach((c) => c.setAttribute("aria-pressed", String(c === b)));
+    tv.dataset.trocando = "";
+    const novas = [`img/tv-${jogo}.webp`, `img/cd-${jogo}.webp`].map((src) => Object.assign(new Image(), { src }));
+    await Promise.all([...novas.map((i) => i.decode().catch(() => {})), new Promise((r) => setTimeout(r, 320))]);
+    if (este !== pedido) return;
+    tela.src = tv.querySelector(".luz").src = novas[0].src;
+    tv.querySelector(".cd").src = novas[1].src;
+    tela.dataset.pt = `${nome} rodando no PolyStnX Pi, com o painel do console ao lado`;
+    tela.dataset.en = `${nome} running on PolyStnX Pi, with the console panel beside it`;
+    tela.alt = tela.dataset[raiz.dataset.lang];
+    delete tv.dataset.trocando;
+  })
+);
