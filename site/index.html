@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="pt-BR" data-lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PolyStnX Pi · PlayStation no Raspberry Pi 3 B+</title>
+  <meta name="description" content="Transforme um Raspberry Pi 3 B+ num PlayStation para a TV: grave o cartão, ligue e escolha o jogo.">
+  <meta property="og:title" content="PolyStnX Pi">
+  <meta property="og:description" content="Um Raspberry Pi 3 B+ que liga direto nos seus jogos de PlayStation.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ticianocorral.github.io/PolyStnX-Pi/">
+  <meta property="og:image" content="https://ticianocorral.github.io/PolyStnX-Pi/img/capa.jpg">
+  <meta name="theme-color" content="#2e323c">
+  <link rel="icon" href="img/icone.png">
+  <link rel="preload" href="fonts/VarelaRound-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    (() => {
+      let l = null;
+      try { l = localStorage.getItem("polystnx-pi-lang"); } catch {}
+      l ??= (navigator.language || "pt").toLowerCase().startsWith("pt") ? "pt" : "en";
+      document.documentElement.dataset.lang = l;
+    })();
+  </script>
+</head>
+<body>
+  <header class="faixa topo">
+    <img src="img/logo.png" width="330" height="100" alt="PolyStnX Pi">
+    <nav>
+      <a href="#instalar"><span data-l="pt" lang="pt-BR">Instalar</span><span data-l="en" lang="en">Install</span></a>
+      <a href="#controles"><span data-l="pt" lang="pt-BR">Controles</span><span data-l="en" lang="en">Controls</span></a>
+      <a href="https://github.com/ticianocorral/PolyStnX-Pi">GitHub</a>
+    </nav>
+    <div class="idioma"><button type="button" data-idioma="pt" lang="pt-BR">PT</button><button type="button" data-idioma="en" lang="en">EN</button></div>
+  </header>
+
+  <main>
+    <section class="faixa abertura">
+      <div class="abertura-texto">
+        <h1><span data-l="pt" lang="pt-BR">Seus jogos de PlayStation na TV, com um Raspberry Pi</span><span data-l="en" lang="en">Your PlayStation games on the TV, with a Raspberry Pi</span></h1>
+        <div>
+          <p><span data-l="pt" lang="pt-BR">Grave o cartão, ligue na TV e escolha o jogo. A caixa abre, o CD vai até o console e gira enquanto você joga.</span><span data-l="en" lang="en">Flash the card, plug it into the TV and pick a game. The case opens, the CD goes into the console and spins while you play.</span></p>
+          <div class="baixar">
+            <a class="botao" data-baixar href="https://github.com/ticianocorral/PolyStnX-Pi/releases/download/v1.0.0/polystnx-pi-1.0.0.img.xz"><span data-l="pt" lang="pt-BR">Baixar a imagem</span><span data-l="en" lang="en">Download the image</span></a>
+            <span class="nota"><span data-l="pt" lang="pt-BR">versão <span data-versao>1.0.0</span> · <span data-tamanho>611</span> MB · em teste · não vem com jogos nem BIOS</span><span data-l="en" lang="en">version <span data-versao>1.0.0</span> · <span data-tamanho>611</span> MB · test release · no games or BIOS included</span></span>
+          </div>
+        </div>
+      </div>
+      <div class="tv" id="tv" data-estado="fora">
+        <div class="tv-cena" aria-hidden="true">
+          <div class="console">
+            <img src="img/console.webp" alt=""><img class="ligado" src="img/console-on.webp" alt="">
+            <div class="disco"><img class="cd" src="img/cd.webp" alt=""></div>
+            <img class="eixo" src="img/eixo.webp" alt="">
+          </div>
+        </div>
+        <img class="tv-jogo" src="img/jogo.webp" width="1920" height="1080" alt="Castlevania: Symphony of the Night rodando no PolyStnX Pi, com o painel do console ao lado" data-en="Castlevania: Symphony of the Night running on PolyStnX Pi, with the console panel beside it">
+        <div class="tv-acao"><button type="button"><span data-quando="fora"><span data-l="pt" lang="pt-BR">Colocar o CD</span><span data-l="en" lang="en">Insert the CD</span></span><span data-quando="jogo" hidden><span data-l="pt" lang="pt-BR">Tirar o CD</span><span data-l="en" lang="en">Take the CD out</span></span></button></div>
+      </div>
+    </section>
+
+    <section class="telas"><div class="faixa">
+      <h2><span data-l="pt" lang="pt-BR">Da estante ao jogo</span><span data-l="en" lang="en">From the shelf to the game</span></h2>
+      <div class="tela">
+        <img src="img/lista.webp" width="1600" height="900" loading="lazy" alt="Lista de jogos com a caixa de Castlevania e o selo Zerado" data-en="Game list with the Castlevania case and the Beaten stamp">
+        <div class="tela-texto"><h3><span data-l="pt" lang="pt-BR">Liga direto na lista</span><span data-l="en" lang="en">Boots straight to the list</span></h3><p><span data-l="pt" lang="pt-BR">Capa, CD, nota da IGDB, tempo para zerar do HowLongToBeat e o seu próprio tempo. O manual e a contracapa abrem dali mesmo.</span><span data-l="en" lang="en">Cover, CD, IGDB rating, HowLongToBeat time and your own play time. The manual and back cover open right there.</span></p></div>
+      </div>
+      <div class="tela">
+        <img src="img/historico.webp" width="1600" height="900" loading="lazy" alt="Histórico de Castlevania com primeira execução, tempo de jogo e últimas partidas" data-en="Castlevania’s history with first run, play time and latest sessions">
+        <div class="tela-texto"><h3><span data-l="pt" lang="pt-BR">Cada jogo tem a sua história</span><span data-l="en" lang="en">Every game keeps its history</span></h3><p><span data-l="pt" lang="pt-BR">A primeira vez que você jogou, as últimas partidas, o seu tempo ao lado do tempo médio e o dia em que zerou.</span><span data-l="en" lang="en">The first time you played, your latest sessions, how you compare with the average time and the day you beat it.</span></p></div>
+      </div>
+      <div class="tela">
+        <img src="img/filtro.webp" width="960" height="720" loading="lazy" alt="A mesma tela de Castlevania: à esquerda sem filtro, à direita com cabo AV e scanlines" data-en="The same Castlevania screen: no filter on the left, AV cable and scanlines on the right">
+        <div class="tela-texto"><h3><span data-l="pt" lang="pt-BR">A imagem da TV de tubo</span><span data-l="en" lang="en">The CRT picture</span></h3><p><span data-l="pt" lang="pt-BR">Curva da tela, cor de cabo AV e scanlines, cada uma com a sua chave. À esquerda, sem filtro; à direita, cabo AV e scanlines.</span><span data-l="en" lang="en">Screen curve, AV cable colour and scanlines, each with its own switch. Left, no filter; right, AV cable and scanlines.</span></p></div>
+      </div>
+      <div class="tela">
+        <img src="img/zaparoo.webp" width="1600" height="900" loading="lazy" alt="Tela Encoste o cartão, com o console aberto e as caixas dos jogos" data-en="Tap the card screen, with the open console and game cases">
+        <div class="tela-texto"><h3><span data-l="pt" lang="pt-BR">Cartões NFC no lugar da lista</span><span data-l="en" lang="en">NFC cards instead of a list</span></h3><p><span data-l="pt" lang="pt-BR">Com um leitor e o Zaparoo, encostar o cartão liga o jogo e tirar o cartão fecha.</span><span data-l="en" lang="en">With a reader and Zaparoo, tapping a card starts the game and removing it closes the game.</span></p></div>
+      </div>
+    </div></section>
+
+    <section class="faixa regras">
+      <h2><span data-l="pt" lang="pt-BR">Como era no console, com uns atalhos</span><span data-l="en" lang="en">The way the console did it, with a few shortcuts</span></h2>
+      <dl>
+        <div><dt><span data-l="pt" lang="pt-BR">Um memory card por jogo</span><span data-l="en" lang="en">One memory card per game</span></dt><dd><span data-l="pt" lang="pt-BR">São 15 blocos para cada jogo, encaixados sozinhos ao ligar. Uma tela mostra os blocos e apaga os que você não quer.</span><span data-l="en" lang="en">Each game gets its own 15 blocks, inserted automatically. A screen shows the blocks and deletes the ones you don’t want.</span></dd></div>
+        <div><dt><span data-l="pt" lang="pt-BR">Estados e screenshots</span><span data-l="en" lang="en">States and screenshots</span></dt><dd><span data-l="pt" lang="pt-BR">4 espaços de estado e 8 screenshots por jogo, no menu de opções.</span><span data-l="en" lang="en">4 state slots and 8 screenshots per game, in the options menu.</span></dd></div>
+        <div><dt><span data-l="pt" lang="pt-BR">Jogos de vários CDs</span><span data-l="en" lang="en">Multi-disc games</span></dt><dd><span data-l="pt" lang="pt-BR">Um <code>.poly</code> ou <code>.m3u</code> junta os discos, e a troca é feita pelo controle.</span><span data-l="en" lang="en">A <code>.poly</code> or <code>.m3u</code> groups the discs, and you swap them from the gamepad.</span></dd></div>
+        <div><dt><span data-l="pt" lang="pt-BR">Jogos pela rede</span><span data-l="en" lang="en">Games over the network</span></dt><dd><span data-l="pt" lang="pt-BR">Uma pasta aberta na sua rede local recebe jogos, BIOS e capas, e guarda os saves.</span><span data-l="en" lang="en">A folder shared on your local network takes games, BIOS and covers, and keeps your saves.</span></dd></div>
+        <div><dt><span data-l="pt" lang="pt-BR">Saída em 1080p</span><span data-l="en" lang="en">1080p output</span></dt><dd><span data-l="pt" lang="pt-BR">Se a TV não tiver 1080p a 60 Hz, sai em 720p.</span><span data-l="en" lang="en">If the TV has no 1080p at 60 Hz, it outputs 720p.</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="instalar" id="instalar"><div class="faixa">
+      <h2><span data-l="pt" lang="pt-BR">Instalar</span><span data-l="en" lang="en">Install</span></h2>
+      <ol class="passos">
+        <li><div><h3><span data-l="pt" lang="pt-BR">Baixe a imagem</span><span data-l="en" lang="en">Download the image</span></h3><p><span data-l="pt" lang="pt-BR">O arquivo <a data-baixar href="https://github.com/ticianocorral/PolyStnX-Pi/releases/download/v1.0.0/polystnx-pi-1.0.0.img.xz"><span data-arquivo>polystnx-pi-1.0.0.img.xz</span></a>. Não precisa descompactar.</span><span data-l="en" lang="en">The file <a data-baixar href="https://github.com/ticianocorral/PolyStnX-Pi/releases/download/v1.0.0/polystnx-pi-1.0.0.img.xz"><span data-arquivo>polystnx-pi-1.0.0.img.xz</span></a>. No need to unpack it.</span></p></div></li>
+        <li><div><h3><span data-l="pt" lang="pt-BR">Grave num cartão de 8 GB ou mais</span><span data-l="en" lang="en">Flash it to a card of 8 GB or more</span></h3><p><span data-l="pt" lang="pt-BR">No <a href="https://www.raspberrypi.com/software/">Raspberry Pi Imager</a>, escolha “Usar imagem personalizada” e responda não à personalização. Tudo no cartão é apagado.</span><span data-l="en" lang="en">In <a href="https://www.raspberrypi.com/software/">Raspberry Pi Imager</a>, pick “Use custom” and say no to customisation. Everything on the card is erased.</span></p></div></li>
+        <li><div><h3><span data-l="pt" lang="pt-BR">Ligue o Pi na TV</span><span data-l="en" lang="en">Plug the Pi into the TV</span></h3><p><span data-l="pt" lang="pt-BR">O primeiro boot leva alguns minutos e reinicia sozinho. Depois, as boas-vindas pedem o Wi-Fi.</span><span data-l="en" lang="en">The first boot takes a few minutes and restarts by itself. Then the welcome screen asks for your Wi-Fi.</span></p></div></li>
+        <li><div><h3><span data-l="pt" lang="pt-BR">Troque a senha do SSH</span><span data-l="en" lang="en">Change the SSH password</span></h3><p><span data-l="pt" lang="pt-BR">A senha de fábrica é igual para todo mundo. Troque nas boas-vindas ou em Configurações.</span><span data-l="en" lang="en">The factory password is the same for everyone. Change it on the welcome screen or in settings.</span></p></div></li>
+        <li><div><h3><span data-l="pt" lang="pt-BR">Copie a BIOS e os jogos</span><span data-l="en" lang="en">Copy the BIOS and games</span></h3><p><span data-l="pt" lang="pt-BR">Abra <code>smb://polystnx-pi.local/polystnx-pi</code> no computador (no Windows, <code>&#92;&#92;polystnx-pi.local&#92;polystnx-pi</code>). A BIOS do seu PlayStation vai em <code>bios</code>, e os jogos em <code>roms</code>: <code>.poly</code>, <code>.chd</code> ou <code>.m3u</code>.</span><span data-l="en" lang="en">Open <code>smb://polystnx-pi.local/polystnx-pi</code> on your computer (on Windows, <code>&#92;&#92;polystnx-pi.local&#92;polystnx-pi</code>). Your PlayStation’s BIOS goes in <code>bios</code>, and games in <code>roms</code>: <code>.poly</code>, <code>.chd</code> or <code>.m3u</code>.</span></p></div></li>
+        <li><div><h3><span data-l="pt" lang="pt-BR">Jogue</span><span data-l="en" lang="en">Play</span></h3><p><span data-l="pt" lang="pt-BR">Reindexe os jogos em Configurações, e a lista aparece. Os textos do sistema são em português.</span><span data-l="en" lang="en">Reindex the games in settings and the list shows up. The system’s own text is in Portuguese.</span></p></div></li>
+      </ol>
+    </div></section>
+
+    <section class="faixa controles" id="controles">
+      <div>
+        <h2><span data-l="pt" lang="pt-BR">Durante o jogo</span><span data-l="en" lang="en">While playing</span></h2>
+        <table><tbody>
+          <tr><th scope="row">L2 + R2 + SELECT</th><td><span data-l="pt" lang="pt-BR">opções</span><span data-l="en" lang="en">options</span></td></tr>
+          <tr><th scope="row">L1 + SELECT (3 s)</th><td><span data-l="pt" lang="pt-BR">trocar o disco</span><span data-l="en" lang="en">swap the disc</span></td></tr>
+          <tr><th scope="row">R1 + SELECT (3 s)</th><td><span data-l="pt" lang="pt-BR">reiniciar</span><span data-l="en" lang="en">reset</span></td></tr>
+          <tr><th scope="row">L1 + R1 + START + SELECT</th><td><span data-l="pt" lang="pt-BR">sair</span><span data-l="en" lang="en">quit</span></td></tr>
+        </tbody></table>
+      </div>
+      <div>
+        <h2><span data-l="pt" lang="pt-BR">Do que você precisa</span><span data-l="en" lang="en">What you need</span></h2>
+        <ul>
+          <li><span data-l="pt" lang="pt-BR">Raspberry Pi 3 B+, o único modelo suportado</span><span data-l="en" lang="en">Raspberry Pi 3 B+, the only supported model</span></li>
+          <li><span data-l="pt" lang="pt-BR">Fonte de 5 V e 2,5 A, cartão de 8 GB e cabo HDMI</span><span data-l="en" lang="en">5 V 2.5 A power supply, 8 GB card and HDMI cable</span></li>
+          <li><span data-l="pt" lang="pt-BR">Controle USB, com ou sem analógico</span><span data-l="en" lang="en">USB gamepad, with or without analog sticks</span></li>
+          <li><span data-l="pt" lang="pt-BR">A BIOS e os jogos do seu PlayStation</span><span data-l="en" lang="en">The BIOS and games from your own PlayStation</span></li>
+          <li><span data-l="pt" lang="pt-BR">Leitor NFC, só para o modo Zaparoo</span><span data-l="en" lang="en">NFC reader, only for Zaparoo mode</span></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape"><div class="faixa">
+    <p><span data-l="pt" lang="pt-BR">Projeto pessoal, gratuito e sem fins comerciais. A imagem não traz jogos, BIOS nem capas: use cópias do que é seu. As capas e os jogos nas capturas pertencem aos seus donos. PolyStnX Pi não tem ligação com a Sony ou a Raspberry Pi Ltd. PlayStation é marca da Sony Interactive Entertainment.</span><span data-l="en" lang="en">A personal, free, non-commercial project. The image ships no games, BIOS or covers: use copies of what you own. Box art and games in the screenshots belong to their owners. PolyStnX Pi is not affiliated with Sony or Raspberry Pi Ltd. PlayStation is a trademark of Sony Interactive Entertainment.</span></p>
+    <nav>
+      <a href="https://github.com/ticianocorral/PolyStnX-Pi"><span data-l="pt" lang="pt-BR">Código</span><span data-l="en" lang="en">Source</span></a>
+      <a href="https://github.com/ticianocorral/PolyStnX-Pi/releases"><span data-l="pt" lang="pt-BR">Versões</span><span data-l="en" lang="en">Releases</span></a>
+      <a href="https://github.com/ticianocorral/PolyStnX-Pi/blob/main/CHANGELOG.md"><span data-l="pt" lang="pt-BR">Mudanças</span><span data-l="en" lang="en">Changelog</span></a>
+      <a href="https://github.com/ticianocorral/PolyStnX-Pi/blob/main/THIRD-PARTY-NOTICES.md"><span data-l="pt" lang="pt-BR">Licenças</span><span data-l="en" lang="en">Licences</span></a>
+      <a href="https://ticianocorral.github.io/PolystnX/"><span data-l="pt" lang="pt-BR">PolyStnX para computador</span><span data-l="en" lang="en">PolyStnX for computers</span></a>
+    </nav>
+  </div></footer>
+  <script src="main.js"></script>
+</body>
+</html>
