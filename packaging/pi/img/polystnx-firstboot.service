@@ -1,0 +1,15 @@
+# Aplica senha e Wi-Fi de /boot/firmware/polystnx.txt (só se o arquivo existir).
+[Unit]
+Description=PolyStnX Pi: senha e Wi-Fi do primeiro boot
+ConditionPathExists=/boot/firmware/polystnx.txt
+After=NetworkManager.service
+Wants=NetworkManager.service
+Before=polystnx.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/polystnx-firstboot
+StandardOutput=journal
+
+[Install]
+WantedBy=multi-user.target

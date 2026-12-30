@@ -1,0 +1,16 @@
+[package]
+name = "polystnx-emulation"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+description = "Carrega um core libretro em tempo de execução e roda o quadro. Vindo do PolystnX."
+
+[dependencies]
+libloading.workspace = true
+log.workspace = true
+thiserror.workspace = true
+
+[build-dependencies]
+cc = "1"

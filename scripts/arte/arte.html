@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8">
+<style>*{box-sizing:border-box;margin:0}html,body{background:transparent}.a{position:absolute;white-space:nowrap}</style><body><script>
+// A folha com o desenho do console e os ícones, igual ao mock aprovado. Ver gerar.sh.
+const I=n=>`../../docs/mock/img/${n}`;let H='';
+const F={x:'<path d="M4 4 14 14M14 4 4 14" stroke="#7c9be8"/>',o:'<circle cx="9" cy="9" r="5.6" stroke="#f0707a"/>',t:'<path d="M9 3 15 14H3Z" stroke="#6fd3a8"/>',q:'<path d="M4 4H14V14H4Z" stroke="#e79ac6"/>'};
+function consoleTopo(x,y,w,on){const u=w/320,s=v=>v*u+'px';
+ const disco=(r,c)=>`<i style="position:absolute;border-radius:50%;left:${s(160-r)};top:${s(100-r)};width:${s(2*r)};height:${s(2*r)};background:${c}"></i>`;
+ const botao=(cx,cy,r,px,txt,cor,baixo)=>`<div style="position:absolute;left:${s(cx-r)};top:${s(cy-r)};width:${s(2*r)};height:${s(2*r)};border-radius:50%;border:${Math.max(1,u)}px solid #77736a;display:grid;place-items:center;font:700 ${s(px)} Inter,-apple-system,Helvetica,Arial,sans-serif;color:${cor};${baixo?`background:linear-gradient(#a39f95,#b0aca1);box-shadow:inset 0 ${s(2)} 0 #8b877d,0 ${s(1)} 0 rgba(255,255,255,.35);padding-top:${s(1)}`:`background:linear-gradient(#d0ccc2,#a9a599);box-shadow:inset 0 ${s(1)} 0 #e4e1d9,0 ${s(3)} 0 rgba(0,0,0,.42)`}">${txt}</div>`;
+ return `<div class="a" style="left:${x}px;top:${y}px;width:${w}px;height:${s(206)};border-radius:${s(3)};background:linear-gradient(#c3bfb5,#b4b0a5);box-shadow:inset 0 ${s(2)} 0 #dedbd5,inset 0 ${s(-5)} 0 #8d897e">
+ ${disco(96,'#8b877c')}${disco(95,'#a8a498')}${disco(91,'#77736a')}<img class="a" src="${I('cd_reader.png')}" style="left:${s(69.3)};top:${s(9.3)};width:${s(181.4)}">
+ ${botao(32,96,20,9,'RESET','#33302a')}${botao(36,158,27,11,'POWER','#1f6b38',on)}${botao(284,158,27,11,'OPEN','#234f94')}
+ <i style="position:absolute;left:${s(32)};top:${s(190)};width:${s(8)};height:${s(4)};border-radius:${s(2)};background:${on?`#3ddc62;box-shadow:0 0 ${s(4)} rgba(61,220,98,.6)`:'#4b4740'}"></i>
+ <img class="a" src="${I('p.png')}" style="left:${s(279)};top:${s(12)};height:${s(33)}"></div>`}
+const pad=on=>`<svg width="44" height="30" viewBox="0 0 44 30" style="opacity:${on?1:.38}"><path d="M12 3h5l2 2h6l2-2h5c4 0 6 3 7.500 8l2 9c1 5-1 8-4 8-4 0-5-7-8.500-9h-14C11.500 21 10.500 28 6.500 28c-3 0-5-3-4-8l2-9C6 6 8 3 12 3z" fill="${on?'#242424':'none'}" stroke="#242424" stroke-width="1.800"/>${on?'<path d="M12 8v7M8.500 11.500h7" stroke="#c2c0b6" stroke-width="2.200"/><g fill="#c2c0b6"><circle cx="32" cy="8" r="1.500"/><circle cx="32" cy="15" r="1.500"/><circle cx="28.500" cy="11.500" r="1.500"/><circle cx="35.500" cy="11.500" r="1.500"/></g>':''}${on=='a'?'<g fill="#242424" stroke="#c2c0b6" stroke-width="1.600"><circle cx="16.500" cy="20" r="4.600"/><circle cx="27.500" cy="20" r="4.600"/></g>':''}</svg>`;
+const wifi=n=>{const o=k=>n>=k?1:.28;return `<svg width="32" height="28" viewBox="0 0 32 28" fill="none" stroke="#242424" stroke-width="3" stroke-linecap="round"><path d="M3.500 10.500a17.700 17.700 0 0 1 25 0" opacity="${o(3)}"/><path d="M8.500 15.800a10.600 10.600 0 0 1 15 0" opacity="${o(2)}"/><circle cx="16" cy="22" r="2.600" fill="#242424" stroke="none" opacity="${o(1)}"/>${n?'':'<path d="M6 25 26 4"/>'}</svg>`};
+const em=(x,y,h)=>H+=`<div class="a" style="left:${x}px;top:${y}px;line-height:0">${h}</div>`;
+H+=consoleTopo(0,0,560,1)+consoleTopo(600,0,560,0)+consoleTopo(0,400,426,1)+consoleTopo(440,400,430,0)+consoleTopo(900,400,284,1);
+Object.keys(F).forEach((k,i)=>em(i*40,700,`<span style="display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#1e2027"><svg width="18" height="18" fill="none" stroke-width="2.2" stroke-linejoin="round">${F[k]}</svg></span>`));
+em(200,700,pad('a'));em(260,700,pad('d'));em(320,700,pad());
+[0,1,2,3].forEach(n=>em(400+n*50,700,wifi(n)));
+em(620,700,'<svg width="26" height="26" viewBox="0 0 26 26"><path d="M7 13l4.500 5 8-10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>');
+em(660,700,'<svg width="18" height="18" fill="none" stroke="#1e2027" stroke-width="2.6"><path d="M3 9.500 7.500 14 15 5"/></svg>');
+H+=`<div class="a" style="left:0;top:760px;width:220px;height:170px;font:128px/170px Futura-MediumItalic,Futura;font-style:normal;color:#f2f2f2;padding-left:10px">Pi</div>`;
+document.body.innerHTML=H;
+</script>

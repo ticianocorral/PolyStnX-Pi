@@ -1,0 +1,177 @@
+//! O formato do tubo, igual ao do SixteeN (`platform/src/cabinet/geometry.rs`
+//! e `tv.rs`): a imagem é desenhada numa malha de 32×32 cuja posição dos
+//! vértices sofre um barril. As bordas abaulam e os cantos são puxados para o
+//! centro. É isso que dá o canto arredondado da TV de tubo: não é recorte, é
+//! a imagem inteira curvando. Só a curva: sem vinheta, brilho do vidro nem
+//! scanlines (saíram na 1.1.0). Vale só para a imagem do jogo; as telas do
+//! sistema vão retas.
+//!
+//! As coordenadas de textura continuam uma grade reta, então é a imagem
+//! que curva, não só o contorno. A malha é pura geometria (SDL
+//! `render_geometry`), barata no Pi 3: 1.089 vértices, refeitos só quando
+//! o tamanho ou a curvatura mudam.
+
+/// Curvatura do tubo (0 = vidro plano). `CRT_WARP` do SixteeN.
+pub const CRT_WARP: f32 = 0.06;
+/// Resolução da malha. `CRT_GRID` do SixteeN.
+pub const CRT_GRID: usize = 32;
+
+/// O barril: de `(cx, cy)` em -1..1 para a posição curvada, também em -1..1.
+/// Os cantos andam para o centro, o meio das bordas fica no lugar.
+pub fn barrel(cx: f32, cy: f32, warp: f32) -> (f32, f32) {
+    (cx * (1.0 - warp * cy * cy), cy * (1.0 - warp * cx * cx))
+}
+
+/// Um vértice da malha do tubo, independente do SDL: o app converte para
+/// `sdl3::render::Vertex`.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct CrtVertex {
+    /// Posição em pixels na tela.
+    pub pos: (f32, f32),
+    /// Coordenada de textura (grade reta 0..1).
+    pub uv: (f32, f32),
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct CrtMesh {
+    pub verts: Vec<CrtVertex>,
+    pub indices: Vec<i32>,
+    /// Chave do cache: (x, y, w, h, bits do warp).
+    pub key: (i32, i32, u32, u32, u32),
+}
+
+/// A malha curva sobre o retângulo `(x, y, w, h)` da imagem do jogo: em 4:3
+/// é o 960×720 centralizado, esticado é a tela toda. Mesma conta de
+/// `build_crt_mesh` do SixteeN.
+pub fn build_crt_mesh(dst: (i32, i32, u32, u32), warp: f32) -> CrtMesh {
+    let n = CRT_GRID;
+    let (ox, oy) = (dst.0 as f32, dst.1 as f32);
+    let (dw, dh) = (dst.2 as f32, dst.3 as f32);
+
+    let mut verts = Vec::with_capacity((n + 1) * (n + 1));
+    for j in 0..=n {
+        for i in 0..=n {
+            let u = i as f32 / n as f32;
+            let v = j as f32 / n as f32;
+            let (cx, cy) = (u * 2.0 - 1.0, v * 2.0 - 1.0);
+            let (dx, dy) = barrel(cx, cy, warp);
+            verts.push(CrtVertex {
+                pos: (ox + (dx * 0.5 + 0.5) * dw, oy + (dy * 0.5 + 0.5) * dh),
+                uv: (u, v),
+            });
+        }
+    }
+
+    let stride = (n + 1) as i32;
+    let mut indices = Vec::with_capacity(n * n * 6);
+    for j in 0..n as i32 {
+        for i in 0..n as i32 {
+            let a = j * stride + i;
+            let b = a + 1;
+            let c = a + stride;
+            let d = c + 1;
+            indices.extend_from_slice(&[a, c, b, b, c, d]);
+        }
+    }
+
+    CrtMesh {
+        verts,
+        indices,
+        key: (dst.0, dst.1, dst.2, dst.3, warp.to_bits()),
+    }
+}
+
+/// Largura da borda suavizada, em pixels de 720p (escala com a altura).
+pub const EDGE_FEATHER_PX: f32 = 2.5;
+
+/// Um vértice da faixa da borda: posição e opacidade do preto.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct FeatherVertex {
+    pub pos: (f32, f32),
+    pub alpha: f32,
+}
+
+/// A faixa que suaviza a borda curva: um anel fino colado por dentro do
+/// contorno da malha, preto opaco na borda e transparente `width` pixels
+/// para dentro. A borda de triângulo não tem anti-aliasing; com a faixa por
+/// cima, o degrau do pixel fica preto sobre preto e o que se vê é um
+/// degradê.
+pub fn edge_feather(mesh: &CrtMesh, width: f32) -> (Vec<FeatherVertex>, Vec<i32>) {
+    let n = CRT_GRID;
+    let at = |i: usize, j: usize| mesh.verts[j * (n + 1) + i].pos;
+    // O contorno em volta, sem repetir os cantos.
+    let mut ring = Vec::with_capacity(4 * n);
+    ring.extend((0..n).map(|i| at(i, 0)));
+    ring.extend((0..n).map(|j| at(n, j)));
+    ring.extend((0..n).map(|i| at(n - i, n)));
+    ring.extend((0..n).map(|j| at(0, n - j)));
+
+    let (x0, y0, w, h) = (mesh.key.0 as f32, mesh.key.1 as f32, mesh.key.2 as f32, mesh.key.3 as f32);
+    let center = (x0 + w / 2.0, y0 + h / 2.0);
+    let mut verts = Vec::with_capacity(ring.len() * 2);
+    for &(px, py) in &ring {
+        let (dx, dy) = (center.0 - px, center.1 - py);
+        let len = (dx * dx + dy * dy).sqrt().max(1e-3);
+        verts.push(FeatherVertex { pos: (px, py), alpha: 1.0 });
+        verts.push(FeatherVertex { pos: (px + dx / len * width, py + dy / len * width), alpha: 0.0 });
+    }
+    let m = ring.len() as i32;
+    let mut idx = Vec::with_capacity(ring.len() * 6);
+    for k in 0..m {
+        let (o0, i0) = (2 * k, 2 * k + 1);
+        let (o1, i1) = (2 * ((k + 1) % m), 2 * ((k + 1) % m) + 1);
+        idx.extend_from_slice(&[o0, i0, o1, o1, i0, i1]);
+    }
+    (verts, idx)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn feather_rings_the_edge_inside() {
+        let m = build_crt_mesh((160, 0, 960, 720), CRT_WARP);
+        let (v, idx) = edge_feather(&m, 2.5);
+        assert_eq!(v.len(), 2 * 4 * CRT_GRID);
+        assert_eq!(idx.len(), 6 * 4 * CRT_GRID);
+        // A borda de cima no meio: opaca na borda, transparente 2,5 px abaixo.
+        let top = &v[2 * (CRT_GRID / 2)..2 * (CRT_GRID / 2) + 2];
+        assert_eq!(top[0].alpha, 1.0);
+        assert_eq!(top[1].alpha, 0.0);
+        assert!((top[1].pos.1 - top[0].pos.1 - 2.5).abs() < 0.01);
+        // O anel fecha: o último quad liga no primeiro vértice.
+        assert_eq!(idx[idx.len() - 1], 1);
+    }
+
+    #[test]
+    fn corners_pull_in_mid_edges_stay() {
+        // Meio da borda: não se mexe.
+        assert_eq!(barrel(1.0, 0.0, CRT_WARP), (1.0, 0.0));
+        assert_eq!(barrel(0.0, -1.0, CRT_WARP), (0.0, -1.0));
+        // Canto: puxado para dentro nos dois eixos, é o canto arredondado.
+        let (x, y) = barrel(1.0, 1.0, CRT_WARP);
+        assert!((x - 0.94).abs() < 1e-6 && (y - 0.94).abs() < 1e-6);
+    }
+
+    #[test]
+    fn flat_glass_is_identity() {
+        assert_eq!(barrel(0.7, -0.3, 0.0), (0.7, -0.3));
+    }
+
+    #[test]
+    fn mesh_shape_matches_sixteen() {
+        let m = build_crt_mesh((160, 0, 960, 720), CRT_WARP);
+        assert_eq!(m.verts.len(), 33 * 33);
+        assert_eq!(m.indices.len(), 32 * 32 * 6);
+        // Canto superior esquerdo: 3% para dentro em cada eixo
+        // (warp 0,06 sobre a meia largura).
+        let c = m.verts[0];
+        assert!((c.pos.0 - (160.0 + 0.03 * 960.0)).abs() < 1e-3);
+        assert!((c.pos.1 - 0.03 * 720.0).abs() < 1e-3);
+        assert_eq!(c.uv, (0.0, 0.0));
+        // Meio da borda de cima: colado no topo.
+        let mid = m.verts[16];
+        assert!((mid.pos.1 - 0.0).abs() < 1e-3);
+    }
+}

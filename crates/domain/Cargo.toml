@@ -1,0 +1,19 @@
+[package]
+name = "polystnx-domain"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+description = "Jogos de PS1, .poly, memory card, estados, config e atalhos. Sem SDL, sem libretro."
+
+[dependencies]
+log.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+crc32fast.workspace = true
+# Lê o serial de fábrica de dentro do CHD (Rust puro).
+chd = "0.3"
+# Os títulos dos saves no memory card são Shift-JIS.
+encoding_rs = "0.8"

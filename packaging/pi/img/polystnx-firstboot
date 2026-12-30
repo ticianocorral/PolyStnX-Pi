@@ -1,0 +1,34 @@
+#!/bin/bash
+# Primeiro boot da .img do PolyStnX Pi: aplica o que scripts/personalize-img.sh
+# (ou você, editando o cartão) deixou em /boot/firmware/polystnx.txt e apaga
+# o arquivo. Linhas KEY=valor:
+#   password_hash=<hash SHA-512 do crypt>   senha do usuário polystnx (SSH)
+#   wifi_country=BR
+#   wifi_ssid=<nome da rede>
+#   wifi_psk=<senha da rede>
+set -u
+F=/boot/firmware/polystnx.txt
+[ -f "$F" ] || exit 0
+
+get() { sed -n "s/^$1=//p" "$F" | tail -1 | tr -d '\r'; }
+hash=$(get password_hash)
+country=$(get wifi_country)
+ssid=$(get wifi_ssid)
+psk=$(get wifi_psk)
+
+if [ -n "$hash" ]; then
+    usermod -p "$hash" polystnx && echo "senha do polystnx definida"
+    # Nas boas-vindas, o passo da senha já aparece feito.
+    install -o polystnx -g polystnx /dev/null /home/polystnx/polystnx/ssh-trocada
+fi
+if [ -n "$country" ]; then
+    raspi-config nonint do_wifi_country "$country" || true
+fi
+if [ -n "$ssid" ]; then
+    # O mesmo caminho da tela de Wi-Fi: perfil salvo, conecta sozinho depois.
+    printf '%s\n' "$psk" | /usr/local/bin/polystnx-net connect "$ssid" || true
+fi
+
+# A senha do Wi-Fi não fica no cartão.
+shred -u "$F" 2>/dev/null || rm -f "$F"
+sync

@@ -1,0 +1,37 @@
+/target
+**/*.rs.bk
+.DS_Store
+
+# Nunca commitar ROMs, BIOS, cores ou dados de jogador
+/cores/
+/roms/
+/saves/
+/states/
+/screenshots/
+/system/
+/bios/
+*.poly
+*.mcr
+*.chd
+*.cue
+*.bin
+*.m3u
+*.so
+*.dylib
+*.srm
+*.state
+*.state[0-9]
+
+# Config local
+polystnx.cfg
+.env
+
+# caches do build do Pi
+/.cache/
+
+# Capas, CDs e logos dos jogos
+/media/
+/assets/
+
+# Cópia local de um scp com destino errado
+/polystnx@*/

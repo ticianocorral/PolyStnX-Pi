@@ -1,0 +1,31 @@
+[package]
+name = "polystnx-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[[bin]]
+name = "polystnx"
+path = "src/main.rs"
+
+[features]
+# Compila e liga o SDL3 estático a partir do fonte (precisa de CMake + C).
+# Útil no cross-compile para o Pi; no Mac use o SDL3 do Homebrew.
+vendored-sdl = ["sdl3/build-from-source-static"]
+
+[dependencies]
+polystnx-domain = { path = "../domain" }
+polystnx-emulation = { path = "../emulation" }
+anyhow.workspace = true
+log.workspace = true
+env_logger.workspace = true
+sdl3 = { version = "0.20", features = ["unsafe_textures"] }
+fontdue = "0.9"
+crc32fast.workspace = true
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "bmp"] }
+# Os estados salvos (~4,5 MB viram ~1 MB).
+zstd = { version = "0.13", default-features = false }
+# Cliente da API local do Zaparoo Core (ws://127.0.0.1, sem TLS).
+tungstenite = { version = "0.30", default-features = false, features = ["handshake"] }

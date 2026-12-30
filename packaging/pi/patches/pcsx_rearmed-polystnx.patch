@@ -1,0 +1,122 @@
+diff --git a/frontend/libretro.c b/frontend/libretro.c
+index b5e9f53..9052bbf 100644
+--- a/frontend/libretro.c
++++ b/frontend/libretro.c
+@@ -2240,6 +2240,12 @@ unsigned retro_get_region(void)
+    return is_pal_mode ? RETRO_REGION_PAL : RETRO_REGION_NTSC;
+ }
+ 
++/* PolyStnX Pi: fora da API do libretro; ver cdrDriveActivity() */
++RETRO_API int retro_polystnx_drive(void)
++{
++   return cdrDriveActivity();
++}
++
+ void *retro_get_memory_data(unsigned id)
+ {
+    switch (id)
+diff --git a/libpcsxcore/cdriso.c b/libpcsxcore/cdriso.c
+index ca47d5a..40f53ae 100644
+--- a/libpcsxcore/cdriso.c
++++ b/libpcsxcore/cdriso.c
+@@ -1082,6 +1082,28 @@ fail_io:
+ }
+ 
+ #ifdef HAVE_CHD
++// PolyStnX Pi: discos 2 em diante de um .poly. O caminho "jogo.poly#1234"
++// abre o CHD que comeca no byte 1234 do arquivo, sem extrair nada.
++static off_t poly_base;
++
++static uint64_t poly_fsize(void *f) {
++	if (fseeko(f, 0, SEEK_END))
++		return (uint64_t)-1;
++	return (uint64_t)(ftello(f) - poly_base);
++}
++static size_t poly_fread(void *p, size_t s, size_t n, void *f) {
++	return fread(p, s, n, f);
++}
++static int poly_fclose(void *f) {
++	return 0;
++}
++static int poly_fseek(void *f, int64_t off, int whence) {
++	return fseeko(f, whence == SEEK_SET ? off + poly_base : off, whence);
++}
++static const core_file_callbacks poly_callbacks = {
++	poly_fsize, poly_fread, poly_fclose, poly_fseek
++};
++
+ static int handlechd(const char *isofile) {
+ 	int frame_offset = 150;
+ 	int file_offset = 0;
+@@ -1096,7 +1118,10 @@ static int handlechd(const char *isofile) {
+ 	if (chd_img == NULL)
+ 		goto fail_io;
+ 
+-	err = chd_open_file(cdHandle, CHD_OPEN_READ, NULL, &chd_img->chd);
++	if (poly_base > 0)
++		err = chd_open_core_file_callbacks(&poly_callbacks, cdHandle, CHD_OPEN_READ, NULL, &chd_img->chd);
++	else
++		err = chd_open_file(cdHandle, CHD_OPEN_READ, NULL, &chd_img->chd);
+ 	if (err != CHDERR_NONE) {
+ 		if (is_chd_ext)
+ 			SysPrintf("chd_open: %d\n", err);
+@@ -1520,11 +1545,26 @@ int ISOopen(const char *fname)
+ 	const char *bin_filename;
+ 	char image_str[1024];
+ 	off_t size_main;
++#ifdef HAVE_CHD
++	char poly_name[MAXPATHLEN];
++	const char *poly_mark;
++#endif
+ 
+ 	if (cdHandle || chd_img) {
+ 		return 0; // it's already open
+ 	}
+ 
++#ifdef HAVE_CHD
++	poly_base = 0;
++	poly_mark = strstr(fname, ".poly#");
++	if (poly_mark != NULL && strlen(fname) < sizeof(poly_name)) {
++		poly_base = (off_t)strtoll(poly_mark + 6, NULL, 10);
++		memcpy(poly_name, fname, poly_mark + 5 - fname);
++		poly_name[poly_mark + 5 - fname] = '\0';
++		fname = poly_name;
++	}
++#endif
++
+ 	cdHandle = fopen(fname, "rb");
+ 	if (cdHandle == NULL) {
+ 		SysPrintf(_("Could't open '%s' for reading: %s\n"),
+diff --git a/libpcsxcore/cdrom.c b/libpcsxcore/cdrom.c
+index 5b95bdf..74a67e2 100644
+--- a/libpcsxcore/cdrom.c
++++ b/libpcsxcore/cdrom.c
+@@ -1816,3 +1816,15 @@ void LidInterrupt(void) {
+ 	getCdInfo();
+ 	cdrLidSeekInterrupt();
+ }
++
++// PolyStnX Pi: o que o leitor esta fazendo agora, para o som do drive.
++// 0 parado, 1 tocando (musica do CD ou audio/video em XA), 2 lendo dados,
++// 3 procurando (a cabeca andando).
++int cdrDriveActivity(void)
++{
++	if (cdr.DriveState == DRIVESTATE_SEEK)
++		return 3;
++	if (cdr.Reading)
++		return (cdr.Mode & MODE_STRSND) ? 1 : 2;
++	return cdr.Play ? 1 : 0;
++}
+diff --git a/libpcsxcore/cdrom.h b/libpcsxcore/cdrom.h
+index a97bc67..624d456 100644
+--- a/libpcsxcore/cdrom.h
++++ b/libpcsxcore/cdrom.h
+@@ -80,6 +80,8 @@ void cdrWrite2(unsigned char rt);
+ void cdrWrite3(unsigned char rt);
+ int cdrFreeze(void *f, int Mode);
+ 
++int cdrDriveActivity(void);
++
+ #ifdef __cplusplus
+ }
+ #endif

@@ -1,0 +1,19 @@
+# A tela de boot do PolyStnX Pi o mais cedo possível: o logo vai direto
+# para o framebuffer antes do resto do sistema subir. Quando o app abre,
+# ele continua a animação a partir desse mesmo quadro (--from-splash).
+# @USER@ é trocado pelo setup.sh.
+[Unit]
+Description=Tela de boot do PolyStnX Pi
+DefaultDependencies=no
+After=local-fs.target
+Before=sysinit.target
+
+[Service]
+Type=oneshot
+# --wait-drm: espera o framebuffer do driver de vídeo (o do firmware é
+# trocado no meio do boot e deixava lixo na tela).
+ExecStart=/home/@USER@/polystnx/polystnx splash /home/@USER@/polystnx/splash.bmp --wait-drm
+StandardOutput=journal
+
+[Install]
+WantedBy=sysinit.target
